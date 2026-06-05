@@ -1,0 +1,36 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# environment
+.env
+.env.*
+!.env.example
+!env.example.txt
+
+# build outputs
+.next/
+dist/
+build/
+coverage/
+.turbo/
+*.tsbuildinfo
+
+# local tooling
+.claude/
+.agents/
+.bkit/
+.codex
+.vscode/
+.idea/
+
+# private notes and generated reports
+_private/
+phases/
+evals/
+docs/ai-score/
+
+# logs and OS files
+*.log
+.DS_Store
+

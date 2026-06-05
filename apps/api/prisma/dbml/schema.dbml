@@ -1,0 +1,305 @@
+//// ------------------------------------------------------
+//// THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+//// ------------------------------------------------------
+
+Table User {
+  id String [pk]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+  email String [unique]
+  password String
+  name String
+  nickname String [not null]
+  avatarUrl String
+  role Role [not null, default: 'USER']
+  onboardingCompleted Boolean [not null, default: false]
+  accounts SocialAccount [not null]
+  tombstones Tombstone [not null]
+  respects Respect [not null]
+  comments Comment [not null]
+  reports Report [not null]
+  participants TombstoneParticipant [not null]
+}
+
+Table SocialAccount {
+  id String [pk]
+  provider SocialProvider [not null]
+  providerUserId String [not null]
+  userId String [not null]
+  user User [not null]
+  accessToken String
+  tokenType String [default: 'bearer']
+  scope String
+  refreshedAt DateTime [default: `now()`]
+  expiresAt DateTime
+
+  indexes {
+    (provider, providerUserId) [unique]
+  }
+}
+
+Table MagicLinkToken {
+  id String [pk]
+  createdAt DateTime [default: `now()`, not null]
+  email String [not null]
+  token String [unique, not null]
+  expiresAt DateTime [not null]
+  usedAt DateTime
+}
+
+Table Tombstone {
+  id String [pk]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+  title String [not null]
+  story String [not null]
+  deathDate DateTime [not null]
+  birthDate DateTime
+  burialStyle BurialStyle [not null, default: 'TOMBSTONE']
+  category TombstoneCategory
+  anonymousName String [not null]
+  icon String [not null, default: 'ghost']
+  imageUrl String
+  hashtags String[] [not null]
+  locationName String
+  latitude Float
+  longitude Float
+  continent String
+  country String
+  state String
+  city String
+  district String
+  postcode String
+  address String
+  googlePlaceId String
+  placeName String
+  placeTypes String[] [not null]
+  placePrimaryType String
+  placeId String
+  place Place
+  isAscended Boolean [not null, default: false]
+  ascensionStory String
+  ascensionImageUrl String
+  ascendedAt DateTime
+  starTheta Float
+  starPhi Float
+  starSlot Int
+  constellationId String
+  constellation Constellation
+  respectCount Int [not null, default: 0]
+  commentCount Int [not null, default: 0]
+  reportCount Int [not null, default: 0]
+  hotScore Float [not null, default: 0]
+  hotScoreUpdatedAt DateTime
+  risingScore Float [not null, default: 0]
+  isHidden Boolean [not null, default: false]
+  hiddenAt DateTime
+  aiComfortMessage String
+  similarCountSnapshot Int
+  authorId String [not null]
+  author User [not null]
+  respects Respect [not null]
+  comments Comment [not null]
+  reports Report [not null]
+  tombstoneHashtags TombstoneHashtag [not null]
+  participants TombstoneParticipant [not null]
+}
+
+Table Constellation {
+  id String [pk]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+  name String [not null]
+  baseName String [not null]
+  season Int [not null]
+  starCount Int [not null, default: 0]
+  totalRespects Int [not null, default: 0]
+  stars Tombstone [not null]
+}
+
+Table Place {
+  id String [pk]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+  googlePlaceId String [unique, not null]
+  name String [not null]
+  nameEn String
+  slug String [unique, not null]
+  types String[] [not null]
+  primaryType String
+  latitude Float [not null]
+  longitude Float [not null]
+  address String
+  country String
+  state String
+  city String
+  district String
+  postcode String
+  tombstoneCount Int [not null, default: 0]
+  totalRespects Int [not null, default: 0]
+  hotScore Float [not null, default: 0]
+  lastBurialAt DateTime
+  lastRespectAt DateTime
+  recentBurials Int [not null, default: 0]
+  recentRespects Int [not null, default: 0]
+  hotScoreUpdatedAt DateTime
+  tombstones Tombstone [not null]
+}
+
+Table Hashtag {
+  id String [pk]
+  createdAt DateTime [default: `now()`, not null]
+  name String [unique, not null]
+  usageCount Int [not null, default: 0]
+  tombstones TombstoneHashtag [not null]
+}
+
+Table TombstoneHashtag {
+  tombstoneId String [not null]
+  tombstone Tombstone [not null]
+  hashtagId String [not null]
+  hashtag Hashtag [not null]
+  createdAt DateTime [default: `now()`, not null]
+
+  indexes {
+    (tombstoneId, hashtagId) [pk]
+  }
+}
+
+Table Respect {
+  id String [pk]
+  createdAt DateTime [default: `now()`, not null]
+  userId String [not null]
+  user User [not null]
+  tombstoneId String [not null]
+  tombstone Tombstone [not null]
+
+  indexes {
+    (userId, tombstoneId) [unique]
+  }
+}
+
+Table TombstoneParticipant {
+  id String [pk]
+  createdAt DateTime [default: `now()`, not null]
+  userId String [not null]
+  user User [not null]
+  tombstoneId String [not null]
+  tombstone Tombstone [not null]
+  nickname String [not null]
+  icon String [not null]
+  isAuthor Boolean [not null, default: false]
+
+  indexes {
+    (userId, tombstoneId) [unique]
+  }
+}
+
+Table Comment {
+  id String [pk]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+  message String [not null]
+  anonymousName String [not null]
+  icon String [not null, default: 'ghost']
+  userId String [not null]
+  user User [not null]
+  tombstoneId String [not null]
+  tombstone Tombstone [not null]
+}
+
+Table Report {
+  id String [pk]
+  createdAt DateTime [default: `now()`, not null]
+  reason ReportReason [not null]
+  description String
+  reporterId String [not null]
+  reporter User [not null]
+  tombstoneId String [not null]
+  tombstone Tombstone [not null]
+  status ReportStatus [not null, default: 'PENDING']
+  resolvedAt DateTime
+
+  indexes {
+    (reporterId, tombstoneId) [unique]
+  }
+}
+
+Enum Role {
+  ADMIN
+  USER
+}
+
+Enum SocialProvider {
+  GITHUB
+  GOOGLE
+  APPLE
+}
+
+Enum BurialStyle {
+  TOMBSTONE
+  MUMMY
+  VIKING
+  DIA_DE_MUERTOS
+  SKY_LANTERN
+  BURIAL_MOUND
+  COFFIN
+  URN
+  GHOST
+}
+
+Enum TombstoneCategory {
+  RELATIONSHIPS
+  FAILURES
+  CRINGE
+  REGRETS
+  SECRETS
+  DREAMS
+  OLD_ME
+  LOSS
+  OTHER
+}
+
+Enum ReportReason {
+  HARASSMENT
+  SPAM
+  FALSE_INFO
+  INAPPROPRIATE
+  PRIVACY
+  OTHER
+}
+
+Enum ReportStatus {
+  PENDING
+  REVIEWED
+  RESOLVED
+  DISMISSED
+}
+
+Ref: SocialAccount.userId > User.id [delete: Cascade]
+
+Ref: Tombstone.placeId > Place.id
+
+Ref: Tombstone.constellationId > Constellation.id
+
+Ref: Tombstone.authorId > User.id [delete: Cascade]
+
+Ref: TombstoneHashtag.tombstoneId > Tombstone.id [delete: Cascade]
+
+Ref: TombstoneHashtag.hashtagId > Hashtag.id [delete: Cascade]
+
+Ref: Respect.userId > User.id [delete: Cascade]
+
+Ref: Respect.tombstoneId > Tombstone.id [delete: Cascade]
+
+Ref: TombstoneParticipant.userId > User.id [delete: Cascade]
+
+Ref: TombstoneParticipant.tombstoneId > Tombstone.id [delete: Cascade]
+
+Ref: Comment.userId > User.id [delete: Cascade]
+
+Ref: Comment.tombstoneId > Tombstone.id [delete: Cascade]
+
+Ref: Report.reporterId > User.id [delete: Cascade]
+
+Ref: Report.tombstoneId > Tombstone.id [delete: Cascade]

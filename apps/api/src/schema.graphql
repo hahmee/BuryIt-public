@@ -1,0 +1,1044 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+input AscendTombstoneInput {
+  """극복 이미지 URL (선택)"""
+  imageUrl: String
+
+  """극복 스토리 (최대 500자, 선택)"""
+  story: String
+}
+
+input AscendedFilterInput {
+  """최소 Respect 수 (줌 레벨 필터용)"""
+  minRespectCount: Int
+}
+
+"""극복 묘비 정렬 필드"""
+enum AscendedSortField {
+  ASCENDED_AT
+  RESPECT_COUNT
+}
+
+input AscendedSortInput {
+  field: AscendedSortField! = ASCENDED_AT
+}
+
+type Auth {
+  """JWT access token"""
+  accessToken: JWT!
+
+  """JWT refresh token"""
+  refreshToken: JWT!
+  user: User!
+}
+
+input BoundsInput {
+  """북동쪽 좌표"""
+  northEast: CoordinatesInput!
+
+  """남서쪽 좌표"""
+  southWest: CoordinatesInput!
+}
+
+"""묘비 스타일"""
+enum BurialStyle {
+  BURIAL_MOUND
+  COFFIN
+  DIA_DE_MUERTOS
+  GHOST
+  MUMMY
+  SKY_LANTERN
+  TOMBSTONE
+  URN
+  VIKING
+}
+
+input ChangePasswordInput {
+  newPassword: String!
+  oldPassword: String!
+}
+
+type CheckEmailResult {
+  """Whether an account exists for this email"""
+  exists: Boolean!
+}
+
+"""도시별 묘비 집계"""
+type CityAggregation {
+  city: String!
+  count: Int!
+  country: String
+  lat: Float!
+  lng: Float!
+}
+
+type Comment {
+  anonymousName: String! @deprecated(reason: "Use nickname instead")
+
+  """Identifies the date and time when the object was created."""
+  createdAt: DateTime!
+
+  """익명 아이콘 (lucide icon name)"""
+  icon: String!
+  id: ID!
+
+  """글쓴이 여부"""
+  isAuthor: Boolean!
+
+  """내가 쓴 댓글인지"""
+  isOwner: Boolean!
+  message: String!
+
+  """익명 닉네임 (예: SilentStar)"""
+  nickname: String!
+
+  """Identifies the date and time when the object was last updated."""
+  updatedAt: DateTime!
+}
+
+type CommentConnection {
+  edges: [CommentEdge!]!
+  pageInfo: PageInfo!
+}
+
+type CommentEdge {
+  cursor: String!
+  node: Comment!
+}
+
+"""별자리 (승천한 묘비 그룹)"""
+type Constellation {
+  """템플릿 이름 (예: "Orion")"""
+  baseName: String!
+  id: ID!
+
+  """표시 이름 (예: "Orion II")"""
+  name: String!
+  stars: [Star!]!
+
+  """별자리 내 모든 별의 respectCount 합"""
+  totalRespects: Int!
+}
+
+input CoordinatesInput {
+  """위도 (-90 ~ 90)"""
+  lat: Float!
+
+  """경도 (-180 ~ 180)"""
+  lng: Float!
+}
+
+"""국가별 묘비 집계"""
+type CountryAggregation {
+  count: Int!
+  country: String!
+  lat: Float!
+  lng: Float!
+}
+
+input CreateCommentInput {
+  anonymousName: String
+  message: String!
+}
+
+input CreateReportInput {
+  description: String
+  reason: ReportReason!
+  tombstoneId: String!
+}
+
+input CreateTombstoneInput {
+  anonymousName: String
+  birthDate: DateTime
+  burialStyle: BurialStyle!
+
+  """콘텐츠 카테고리"""
+  category: TombstoneCategory!
+  deathDate: DateTime!
+  hashtags: [String!]
+
+  """lucide icon name"""
+  icon: String
+  imageUrl: String
+
+  """매장 위치"""
+  location: LocationInput!
+  story: String!
+  title: String!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+"""구/읍/면/동 별 묘비 집계"""
+type DistrictAggregation {
+  city: String
+  count: Int!
+  country: String
+  district: String!
+  lat: Float!
+  lng: Float!
+}
+
+"""도시별 Hot Spot (최근 헌화 기준)"""
+type HotCity {
+  """도시명"""
+  city: String!
+
+  """국가명"""
+  country: String
+
+  """대표 위도"""
+  lat: Float!
+
+  """대표 경도"""
+  lng: Float!
+
+  """기간 내 헌화 수"""
+  recentRespects: Int!
+
+  """총 묘비 수"""
+  tombstoneCount: Int!
+}
+
+"""국가별 Hot Spot (최근 헌화 기준)"""
+type HotCountry {
+  """국가명"""
+  country: String!
+
+  """ISO 국가 코드 (KR, US 등)"""
+  countryCode: String
+
+  """대표 위도"""
+  lat: Float!
+
+  """대표 경도"""
+  lng: Float!
+
+  """기간 내 헌화 수"""
+  recentRespects: Int!
+
+  """총 묘비 수"""
+  tombstoneCount: Int!
+}
+
+"""Hot Spots 기간 필터"""
+enum HotPeriod {
+  DAY
+  THREE_DAYS
+  WEEK
+}
+
+"""장소별 Hot Spot (최근 헌화 기준)"""
+type HotPlace {
+  """도시명"""
+  city: String
+
+  """국가명"""
+  country: String
+
+  """Place ID"""
+  id: String!
+
+  """위도"""
+  lat: Float!
+
+  """경도"""
+  lng: Float!
+
+  """장소명"""
+  name: String!
+
+  """기간 내 헌화 수"""
+  recentRespects: Int!
+
+  """총 묘비 수"""
+  tombstoneCount: Int!
+}
+
+"""
+A field whose value is a JSON Web Token (JWT): https://jwt.io/introduction.
+"""
+scalar JWT
+
+type Location {
+  address: String
+  city: String
+  continent: String
+  country: String
+  district: String
+
+  """Google Places place_id"""
+  googlePlaceId: String
+  lat: Float
+  lng: Float
+  name: String!
+
+  """POI 이름"""
+  placeName: String
+  postcode: String
+  state: String
+}
+
+input LocationInput {
+  address: String
+  city: String
+  continent: String
+  country: String
+  district: String
+
+  """Google Places place_id"""
+  googlePlaceId: String
+
+  """위도 (-90 ~ 90)"""
+  lat: Float!
+
+  """경도 (-180 ~ 180)"""
+  lng: Float!
+  name: String!
+
+  """POI 이름 (스타벅스 강남점)"""
+  placeName: String
+
+  """POI 영어 이름 (slug 생성용)"""
+  placeNameEn: String
+
+  """대표 장소 유형"""
+  placePrimaryType: String
+
+  """장소 유형 배열"""
+  placeTypes: [String!]
+  postcode: String
+  state: String
+}
+
+input LoginInput {
+  email: String!
+  password: String!
+}
+
+type Mutation {
+  ascendTombstone(id: String!, input: AscendTombstoneInput): Tombstone!
+  changePassword(data: ChangePasswordInput!): User!
+  createComment(input: CreateCommentInput!, tombstoneId: String!): Comment!
+  createTombstone(input: CreateTombstoneInput!): Tombstone!
+  deleteComment(id: String!): Boolean!
+  deleteTombstone(id: String!): Boolean!
+
+  """Ascension 이미지 업로드용 presigned URL 발급"""
+  getAscensionUploadUrl(
+    """MIME 타입 (image/jpeg, image/png 등)"""
+    contentType: String!
+
+    """파일 확장자 (jpg, png 등)"""
+    fileExtension: String!
+
+    """파일 크기 (bytes) - 제공 시 서버에서 검증"""
+    fileSize: Int
+  ): PresignedUploadUrl!
+
+  """아바타 이미지 업로드용 presigned URL 발급"""
+  getAvatarUploadUrl(
+    """MIME 타입 (image/jpeg, image/png 등)"""
+    contentType: String!
+
+    """파일 확장자 (jpg, png 등)"""
+    fileExtension: String!
+
+    """파일 크기 (bytes) - 제공 시 서버에서 검증"""
+    fileSize: Int
+  ): PresignedUploadUrl!
+
+  """묘비 이미지 업로드용 presigned URL 발급"""
+  getTombstoneUploadUrl(
+    """MIME 타입 (image/jpeg, image/png 등)"""
+    contentType: String!
+
+    """파일 확장자 (jpg, png 등)"""
+    fileExtension: String!
+
+    """파일 크기 (bytes) - 제공 시 서버에서 검증"""
+    fileSize: Int
+  ): PresignedUploadUrl!
+  login(data: LoginInput!): Auth!
+
+  """미완성 별자리(3개 미만)의 별들을 완성된 별자리에 합치기 (마이그레이션용, Admin only)"""
+  mergeIncompleteConstellations: Int!
+
+  """기존 ascended 묘비들을 별자리에 배정 (마이그레이션용, Admin only)"""
+  migrateAscendedToConstellations: Int!
+
+  """별자리 baseName 마이그레이션 - 프론트엔드 템플릿과 일치하도록 업데이트 (Admin only)"""
+  migrateConstellationBaseNames: Int!
+
+  """모든 별 위치 재배치 (마이그레이션용)"""
+  migrateStarPositions: Int!
+
+  """별 슬롯 마이그레이션 - 기존 별들에 슬롯 인덱스 부여 및 위치 재계산 (Admin only)"""
+  migrateStarSlots: Int!
+  refreshToken(token: JWT!): Token!
+
+  """Report a tombstone for violating community guidelines"""
+  reportTombstone(input: CreateReportInput!): ReportResult!
+  saveAiData(aiComfortMessage: String!, similarCountSnapshot: Int, tombstoneId: String!): Tombstone!
+
+  """Send a magic link to the email address"""
+  sendMagicLink(
+    """Email to send magic link to"""
+    email: String!
+  ): SendMagicLinkResult!
+  signup(data: SignupInput!): Auth!
+  socialLogin(input: SocialLoginInput!): Auth!
+  toggleRespect(tombstoneId: String!): RespectResult!
+  updateTombstone(id: String!, input: UpdateTombstoneInput!): Tombstone!
+  updateUser(data: UpdateUserInput!): User!
+
+  """Verify magic link token and login/signup user"""
+  verifyMagicLink(
+    """Magic link token from email"""
+    token: String!
+  ): Auth!
+}
+
+input MyTombstoneFilterInput {
+  isAscended: Boolean
+}
+
+"""Near Me 장소 데이터 소스"""
+enum NearbyPlaceSource {
+  COUNTRY
+  GLOBAL
+  NEARBY
+}
+
+type NearbyPopularPlacesResult {
+  """인기 장소 목록"""
+  places: [Place!]!
+
+  """데이터 소스 (nearby/country/global)"""
+  source: NearbyPlaceSource!
+}
+
+type PageInfo {
+  endCursor: String
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  startCursor: String
+}
+
+type Place {
+  """전체 주소"""
+  address: String
+
+  """별로 승천한 묘비 수"""
+  ascendedCount: Int!
+
+  """묻혀있는 묘비 수 (isAscended: false)"""
+  buriedCount: Int!
+
+  """시/군"""
+  city: String
+
+  """국가"""
+  country: String
+
+  """Identifies the date and time when the object was created."""
+  createdAt: DateTime!
+
+  """구/동"""
+  district: String
+
+  """Google Places place_id"""
+  googlePlaceId: String!
+  id: ID!
+  latitude: Float!
+  longitude: Float!
+
+  """장소 이름"""
+  name: String!
+
+  """영어 이름"""
+  nameEn: String
+
+  """우편번호"""
+  postcode: String
+
+  """대표 유형"""
+  primaryType: String
+
+  """URL-friendly slug (예: n-seoul-tower)"""
+  slug: String!
+
+  """도/주"""
+  state: String
+
+  """오늘 추가된 묘비 수"""
+  todayBuriedCount: Int!
+
+  """묘비 수"""
+  tombstoneCount: Int!
+
+  """이 장소의 Tombstone 목록"""
+  tombstones(after: String, first: Int! = 10, sort: TombstoneSortInput): TombstoneConnection!
+
+  """총 Respect 수"""
+  totalRespects: Int!
+
+  """이 장소의 트렌딩 해시태그"""
+  trendingHashtags(limit: Int! = 5): [TrendingHashtag!]!
+
+  """장소 유형 배열"""
+  types: [String!]!
+
+  """Identifies the date and time when the object was last updated."""
+  updatedAt: DateTime!
+}
+
+type PlaceConnection {
+  edges: [PlaceEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type PlaceEdge {
+  cursor: String!
+  node: Place!
+}
+
+input PlaceFilterInput {
+  """도시 필터"""
+  city: String
+
+  """국가 필터"""
+  country: String
+
+  """대표 유형 필터"""
+  primaryType: String
+
+  """검색어 (장소 이름)"""
+  search: String
+
+  """장소 유형 필터 (types 배열에 하나라도 포함되면 매칭)"""
+  types: [String!]
+}
+
+"""정렬 방향"""
+enum PlaceSortDirection {
+  ASC
+  DESC
+}
+
+"""Place 정렬 필드"""
+enum PlaceSortField {
+  CREATED_AT
+  TOMBSTONE_COUNT
+  TOTAL_RESPECTS
+}
+
+input PlaceSortInput {
+  direction: PlaceSortDirection! = DESC
+  field: PlaceSortField! = TOMBSTONE_COUNT
+}
+
+type PresignedUploadUrl {
+  """파일 키 (삭제 시 사용)"""
+  key: String!
+
+  """업로드 완료 후 공개 URL"""
+  publicUrl: String!
+
+  """파일 업로드용 presigned URL"""
+  uploadUrl: String!
+}
+
+type Query {
+  ascendedTombstones(after: String, filter: AscendedFilterInput, first: Int! = 20, sort: AscendedSortInput): TombstoneConnection!
+
+  """Check if email exists"""
+  checkEmail(
+    """Email to check"""
+    email: String!
+  ): CheckEmailResult!
+  comments(after: String, first: Int! = 20, tombstoneId: String!): CommentConnection!
+
+  """별자리 목록 조회 - 승천한 묘비들을 계절별로 그룹화하여 반환"""
+  constellations: [Constellation!]!
+
+  """사용 가능한 해시태그 카테고리 목록"""
+  hashtagCategories: [String!]!
+  hello(name: String!): String!
+  helloWorld: String!
+
+  """도시별 Hot Spots (줌 6-9) - 최근 헌화 수 기준"""
+  hotCities(limit: Int! = 10, period: HotPeriod! = THREE_DAYS): [HotCity!]!
+
+  """국가별 Hot Spots (줌 1-5) - 최근 헌화 수 기준"""
+  hotCountries(limit: Int! = 10, period: HotPeriod! = THREE_DAYS): [HotCountry!]!
+
+  """장소별 Hot Spots (줌 10+) - 최근 헌화 수 기준"""
+  hotPlaces(limit: Int! = 10, period: HotPeriod! = THREE_DAYS): [HotPlace!]!
+
+  """뷰포트 내 인기 장소 (Hot in View)"""
+  hotPlacesByBounds(bounds: BoundsInput!, limit: Int! = 5): [Place!]!
+
+  """최근 1시간 내 가장 인기 있는 묘비 (전역, 필터 무관)"""
+  hotTombstones(limit: Int! = 5): [Tombstone!]!
+
+  """뷰포트 내 인기 묘비 (Hot in View용)"""
+  hotTombstonesByBounds(bounds: BoundsInput!, limit: Int! = 10): [Tombstone!]!
+  me: User!
+  myStats: UserStats!
+  myTombstones(after: String, filter: MyTombstoneFilterInput, first: Int! = 20): TombstoneConnection!
+
+  """Near Me 인기 장소 (5km 내 → 같은 나라 → 전체 fallback)"""
+  nearbyPopularPlaces(country: String, lat: Float!, limit: Int! = 5, lng: Float!): NearbyPopularPlacesResult!
+  ping: String!
+
+  """단일 Place 조회"""
+  place(id: String!): Place
+
+  """Google placeId로 Place 조회"""
+  placeByGoogleId(googlePlaceId: String!): Place
+
+  """slug로 Place 조회"""
+  placeBySlug(slug: String!): Place
+
+  """Place 목록"""
+  places(after: String, filter: PlaceFilterInput, first: Int! = 20, sort: PlaceSortInput): PlaceConnection!
+
+  """인기 POI TOP N (지역/행정구역 제외, Place 페이지용)"""
+  popularPOIs(filter: PlaceFilterInput, limit: Int! = 10): [Place!]!
+
+  """인기 장소 TOP N"""
+  popularPlaces(filter: PlaceFilterInput, limit: Int! = 10): [Place!]!
+  previewComments(limit: Int! = 2, tombstoneId: String!): [Comment!]!
+
+  """관련 게시물 추천 (로그인: Respect 기반 + 해시태그, 비로그인: 해시태그/스타일)"""
+  relatedTombstones(limit: Int! = 5, offset: Int! = 0, tombstoneId: String!): [Tombstone!]!
+
+  """통합 검색 (해시태그 + 묘비)"""
+  search(hashtagLimit: Int! = 5, query: String!, tombstoneLimit: Int! = 5): SearchResult!
+  searchHashtags(limit: Int! = 10, query: String!): [String!]!
+  similarTombstones(limit: Int! = 5, tombstoneId: String!): SimilarTombstonesResult!
+
+  """단일 별 조회"""
+  star(id: ID!): Star
+
+  """모든 별 조회 (승천한 묘비들) - 개별 별 목록"""
+  stars: [Star!]!
+
+  """오늘 통계 (묘비 수, Respect 수)"""
+  todayStats: TodayStats!
+  tombstone(id: String!): Tombstone
+
+  """도시별 묘비 수 (줌 5-8)"""
+  tombstoneCountByCity(bounds: BoundsInput): [CityAggregation!]!
+
+  """국가별 묘비 수 (줌 1-4)"""
+  tombstoneCountByCountry: [CountryAggregation!]!
+
+  """구/읍/면/동 별 묘비 수 (줌 9-12)"""
+  tombstoneCountByDistrict(bounds: BoundsInput): [DistrictAggregation!]!
+
+  """지도 마커용 전역 경량 데이터 (Airbnb 스타일, 기본 5000개)"""
+  tombstoneMarkers(limit: Int! = 5000): [TombstoneMarker!]!
+  tombstones(after: String, filter: TombstoneFilterInput, first: Int! = 20, sort: TombstoneSortInput): TombstoneConnection!
+  tombstonesByLocation(bounds: BoundsInput!, limit: Int! = 100): [Tombstone!]!
+  trendingHashtags(limit: Int! = 10): [TrendingHashtag!]!
+
+  """카테고리별 트렌딩 해시태그"""
+  trendingHashtagsByCategory(category: String!, limit: Int! = 10): [TrendingHashtag!]!
+
+  """특정 국가의 트렌딩 해시태그"""
+  trendingHashtagsByCountry(country: String!, limit: Int! = 10): [TrendingHashtag!]!
+
+  """트렌딩 해시태그가 달린 인기 묘비"""
+  trendingTombstones(limit: Int! = 5): [TrendingTombstone!]!
+}
+
+"""Reason for reporting content"""
+enum ReportReason {
+  FALSE_INFO
+  HARASSMENT
+  INAPPROPRIATE
+  OTHER
+  PRIVACY
+  SPAM
+}
+
+type ReportResult {
+  message: String
+  success: Boolean!
+}
+
+type RespectResult {
+  hasRespected: Boolean!
+  respectCount: Int!
+  tombstoneId: String!
+}
+
+"""User role"""
+enum Role {
+  ADMIN
+  USER
+}
+
+"""통합 검색 결과"""
+type SearchResult {
+  """검색된 해시태그 목록"""
+  hashtags: [SearchedHashtag!]!
+
+  """검색된 묘비 목록"""
+  tombstones: [SearchedTombstone!]!
+}
+
+"""검색된 해시태그"""
+type SearchedHashtag {
+  """해시태그 이름"""
+  tag: String!
+
+  """사용 횟수"""
+  usageCount: Int!
+}
+
+"""검색된 묘비"""
+type SearchedTombstone {
+  anonymousName: String!
+  burialStyle: String!
+  hashtags: [String!]!
+  id: String!
+  respectCount: Int!
+  story: String!
+  title: String!
+}
+
+type SendMagicLinkResult {
+  success: Boolean!
+}
+
+input SignupInput {
+  """프로필 이미지 URL (비우면 랜덤 생성)"""
+  avatarUrl: String
+  email: String!
+
+  """공개 닉네임 (비우면 랜덤 생성)"""
+  nickname: String
+  password: String!
+}
+
+type SimilarTombstone {
+  id: String!
+  respectCount: Int!
+  similarity: Float!
+  story: String!
+  title: String!
+}
+
+type SimilarTombstonesResult {
+  similarCount: Int!
+  tombstones: [SimilarTombstone!]!
+}
+
+input SocialLoginInput {
+  accessToken: String!
+  provider: SocialProvider!
+}
+
+enum SocialProvider {
+  APPLE
+  GITHUB
+  GOOGLE
+}
+
+"""정렬 방향"""
+enum SortDirection {
+  ASC
+  DESC
+}
+
+"""별 (승천한 묘비)"""
+type Star {
+  anonymousName: String
+  ascendedAt: DateTime!
+  ascensionStory: String
+  category: String
+  hashtags: [String!]
+  id: ID!
+  imageUrl: String
+
+  """요청자 본인 소유 여부"""
+  isOwner: Boolean
+
+  """묘비 위치 위도"""
+  lat: Float
+
+  """묘비 위치 경도"""
+  lng: Float
+
+  """위치 이름"""
+  locationName: String
+  respectCount: Int!
+
+  """위도 방향 좌표 (0 ~ π)"""
+  starPhi: Float!
+
+  """별자리 내 슬롯 인덱스 (0~6)"""
+  starSlot: Int
+
+  """경도 방향 좌표 (0 ~ 2π)"""
+  starTheta: Float!
+  story: String
+  title: String!
+}
+
+type Subscription {
+  """묘비가 승천(Ascend)될 때 실시간 알림"""
+  tombstoneAscended: Tombstone!
+
+  """새 묘비가 생성될 때 실시간 알림"""
+  tombstoneCreated: Tombstone!
+}
+
+"""오늘 통계"""
+type TodayStats {
+  """오늘 생성된 묘비 수"""
+  burialCount: Int!
+
+  """오늘 Respect 수"""
+  respectCount: Int!
+}
+
+type Token {
+  """JWT access token"""
+  accessToken: JWT!
+
+  """JWT refresh token"""
+  refreshToken: JWT!
+}
+
+type Tombstone {
+  """AI가 생성한 위로 메시지"""
+  aiComfortMessage: String
+  anonymousName: String!
+  ascendedAt: DateTime
+
+  """극복 이미지 URL"""
+  ascensionImageUrl: String
+
+  """극복 스토리 (최대 300자)"""
+  ascensionStory: String
+
+  """작성자 프로필 이미지 URL"""
+  avatarUrl: String
+  birthDate: DateTime
+  burialStyle: BurialStyle!
+
+  """콘텐츠 카테고리"""
+  category: TombstoneCategory
+  commentCount: Int!
+
+  """Identifies the date and time when the object was created."""
+  createdAt: DateTime!
+  deathDate: DateTime!
+
+  """Google Places place_id"""
+  googlePlaceId: String
+  hasRespected: Boolean!
+  hashtags: [String!]!
+
+  """lucide icon name"""
+  icon: String!
+  id: ID!
+  imageUrl: String
+  isAscended: Boolean!
+  isOwner: Boolean!
+  location: Location
+
+  """연결된 Place (POI)"""
+  place: Place
+
+  """POI 이름"""
+  placeName: String
+
+  """대표 장소 유형 (denormalized)"""
+  placePrimaryType: String
+
+  """장소 유형 배열 (denormalized)"""
+  placeTypes: [String!]!
+  respectCount: Int!
+
+  """매장 시점의 비슷한 묘비 수"""
+  similarCountSnapshot: Int
+  story: String!
+  title: String!
+
+  """Identifies the date and time when the object was last updated."""
+  updatedAt: DateTime!
+}
+
+"""묘비 카테고리"""
+enum TombstoneCategory {
+  CRINGE
+  DREAMS
+  FAILURES
+  LOSS
+  OLD_ME
+  OTHER
+  REGRETS
+  RELATIONSHIPS
+  SECRETS
+}
+
+type TombstoneConnection {
+  edges: [TombstoneEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type TombstoneEdge {
+  cursor: String!
+  node: Tombstone!
+}
+
+input TombstoneFilterInput {
+  """지도 뷰포트 bounds 필터 (Airbnb 스타일)"""
+  bounds: BoundsInput
+
+  """카테고리 필터"""
+  category: String
+
+  """국가 필터"""
+  country: String
+
+  """해시태그 필터"""
+  hashtag: String
+
+  """극복 여부 필터"""
+  isAscended: Boolean
+
+  """장소 ID 필터 (특정 장소에 묻힌 묘비만)"""
+  placeId: String
+
+  """검색어 (제목, 스토리에서 검색)"""
+  search: String
+}
+
+"""지도 마커용 경량 묘비 데이터"""
+type TombstoneMarker {
+  burialStyle: BurialStyle!
+
+  """생성일 (시간 필터용)"""
+  createdAt: DateTime!
+
+  """해시태그 (필터용)"""
+  hashtags: [String!]!
+  id: String!
+  isAscended: Boolean!
+  lat: Float!
+  lng: Float!
+
+  """대표 장소 유형"""
+  placePrimaryType: String
+
+  """장소 유형 (카테고리 필터용)"""
+  placeTypes: [String!]!
+  respectCount: Int!
+}
+
+"""묘비 정렬 필드"""
+enum TombstoneSortField {
+  CREATED_AT
+  HOT
+  RANDOM
+  RESPECT_COUNT
+  RISING
+}
+
+input TombstoneSortInput {
+  direction: SortDirection! = DESC
+  field: TombstoneSortField! = CREATED_AT
+}
+
+type TrendingHashtag {
+  count: Int!
+  tag: String!
+}
+
+type TrendingTombstone {
+  anonymousName: String!
+  burialStyle: String!
+  createdAt: DateTime!
+  hashtags: [String!]!
+  id: String!
+  respectCount: Int!
+  story: String!
+  title: String!
+}
+
+input UpdateLocationInput {
+  address: String
+  city: String
+  continent: String
+  country: String
+  district: String
+
+  """Google Places place_id"""
+  googlePlaceId: String
+
+  """위도 (-90 ~ 90)"""
+  lat: Float!
+
+  """경도 (-180 ~ 180)"""
+  lng: Float!
+  name: String!
+
+  """POI 이름 (스타벅스 강남점)"""
+  placeName: String
+  postcode: String
+  state: String
+}
+
+input UpdateTombstoneInput {
+  birthDate: DateTime
+  burialStyle: BurialStyle
+
+  """콘텐츠 카테고리"""
+  category: TombstoneCategory
+  deathDate: DateTime
+  hashtags: [String!]
+  imageUrl: String
+  location: UpdateLocationInput
+  story: String
+  title: String
+}
+
+input UpdateUserInput {
+  avatarUrl: String
+  nickname: String
+  onboardingCompleted: Boolean
+}
+
+type User {
+  avatarUrl: String
+
+  """Identifies the date and time when the object was created."""
+  createdAt: DateTime!
+  email: String
+  id: ID!
+  nickname: String!
+  onboardingCompleted: Boolean!
+  role: Role!
+
+  """Identifies the date and time when the object was last updated."""
+  updatedAt: DateTime!
+}
+
+type UserStats {
+  ascendedCount: Int!
+  buriedCount: Int!
+  totalRespects: Int!
+}

@@ -1,0 +1,13 @@
+.vscode/
+node_modules/
+npm-debug.log
+dist/
+graphql/
+test/
+
+.env
+.env.*
+*.pem
+*.p12
+*.pfx
+credentials.json

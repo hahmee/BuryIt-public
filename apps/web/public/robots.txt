@@ -1,0 +1,13 @@
+# BuryIt robots.txt
+
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /sign-in
+Disallow: /sign-up
+Disallow: /settings
+Disallow: /my-graveyard
+Disallow: /bury
+
+# Sitemap
+Sitemap: https://buryit.space/sitemap.xml

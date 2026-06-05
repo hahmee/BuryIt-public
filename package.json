@@ -1,0 +1,21 @@
+{
+  "name": "buryit-public",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Public portfolio snapshot of the BuryIt frontend and backend",
+  "license": "MIT",
+  "author": {
+    "name": "hahmee",
+    "url": "https://github.com/hahmee"
+  },
+  "scripts": {
+    "web:dev": "pnpm --dir apps/web dev",
+    "web:build": "pnpm --dir apps/web build",
+    "web:test": "pnpm --dir apps/web test:run",
+    "web:codegen": "pnpm --dir apps/web codegen",
+    "api:dev": "pnpm --dir apps/api start:dev",
+    "api:build": "pnpm --dir apps/api build",
+    "api:test": "pnpm --dir apps/api test",
+    "api:prisma:generate": "pnpm --dir apps/api prisma:generate"
+  }
+}

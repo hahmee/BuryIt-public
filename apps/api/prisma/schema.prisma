@@ -1,0 +1,445 @@
+// ===============================
+//  기본 설정
+// ===============================
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+generator dbml {
+  provider = "prisma-dbml-generator"
+}
+
+// ===============================
+//  USER & AUTH
+// ===============================
+
+model User {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Auth
+  email    String? @unique
+  password String?
+
+  // Profile
+  name                String?  // 실제 이름 (GitHub 등에서, 비공개)
+  nickname            String   // 공개 닉네임 (기본값: 랜덤 생성)
+  avatarUrl           String?
+  role                Role     @default(USER)
+  onboardingCompleted Boolean  @default(false)
+
+  // Relations
+  accounts     SocialAccount[]
+  tombstones   Tombstone[]
+  respects     Respect[]
+  comments     Comment[]
+  reports      Report[]
+  participants TombstoneParticipant[]
+}
+
+model SocialAccount {
+  id             String         @id @default(cuid())
+  provider       SocialProvider
+  providerUserId String
+  userId         String
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // OAuth 토큰 (절대 클라이언트에 노출 금지)
+  accessToken String?
+  tokenType   String?   @default("bearer")
+  scope       String?
+  refreshedAt DateTime? @default(now())
+  expiresAt   DateTime?
+
+  @@unique([provider, providerUserId])
+  @@index([userId])
+}
+
+model MagicLinkToken {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  email     String
+  token     String   @unique // hashed token
+  expiresAt DateTime
+  usedAt    DateTime? // null if not used yet
+
+  @@index([email])
+  @@index([expiresAt])
+}
+
+// ===============================
+//  TOMBSTONE (핵심 모델)
+// ===============================
+
+model Tombstone {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // 콘텐츠
+  title     String // max 100자
+  story     String // max 300자
+  deathDate DateTime // 언제 실패/끝났는지
+  birthDate DateTime? // 언제 시작했는지 (선택)
+
+  // 스타일
+  burialStyle BurialStyle @default(TOMBSTONE)
+
+  // 카테고리
+  category TombstoneCategory?
+
+  // 익명 정보
+  anonymousName String // "Anonymous Pigeon"
+  icon          String @default("ghost") // lucide icon name
+
+  // 미디어
+  imageUrl String?
+
+  // 해시태그 (최대 5개)
+  hashtags String[] @default([])
+
+  // 위치 정보
+  locationName String? // "Silicon Valley", "서울대 앞" - 표시용
+  latitude     Float?
+  longitude    Float?
+  continent    String? // "AS", "EU", "NA", "SA", "AF", "OC", "AN" - 대륙 코드
+  country      String? // "KR", "US" - ISO 국가 코드
+  state        String? // "Gangwon-do", "California" - 도/주/광역시
+  city         String? // "Hongcheon-gun", "Los Angeles" - 시/군
+  district     String? // "두촌면", "Hollywood" - 구/읍/면/동
+  postcode     String? // "25239", "90210" - 우편번호
+  address      String? // "123 Main St" - 상세 주소
+
+  // Place 연결 (POI 그룹화)
+  googlePlaceId    String?   // Google Places place_id (denormalized)
+  placeName        String?   // 장소 이름 (denormalized)
+  placeTypes       String[]  @default([]) // 장소 유형 ["tourist_attraction", "cafe"] (denormalized)
+  placePrimaryType String?   // 대표 장소 유형 (denormalized)
+  placeId          String?
+  place            Place?    @relation(fields: [placeId], references: [id])
+
+  // Ascension (극복)
+  isAscended        Boolean   @default(false)
+  ascensionStory    String? // 극복 스토리 (최대 300자)
+  ascensionImageUrl String? // 극복 이미지 URL
+  ascendedAt        DateTime?
+
+  // Star (별자리용 구면 좌표)
+  starTheta       Float?        // 경도 방향 (0 ~ 2π)
+  starPhi         Float?        // 위도 방향 (0 ~ π)
+  starSlot        Int?          // 별자리 내 슬롯 인덱스 (0~6, 템플릿 매칭용)
+  constellationId String?
+  constellation   Constellation? @relation(fields: [constellationId], references: [id])
+
+  // 통계 (denormalized for performance)
+  respectCount      Int       @default(0)
+  commentCount      Int       @default(0)
+  reportCount       Int       @default(0) // 신고 횟수
+  hotScore          Float     @default(0) // HOT 점수 (미리 계산, Reddit 스타일)
+  hotScoreUpdatedAt DateTime? // 마지막 점수 업데이트 시간
+  risingScore       Float     @default(0) // Rising 점수 (급상승, velocity 기반)
+
+  // 숨김 상태 (신고로 인한)
+  isHidden          Boolean   @default(false)
+  hiddenAt          DateTime?
+
+  // RAG 임베딩 (pgvector)
+  // sentence-transformers/all-MiniLM-L6-v2 모델 사용 (384 dimensions)
+  embedding         Unsupported("vector(384)")?
+
+  // AI 생성 데이터
+  aiComfortMessage     String?   // AI가 생성한 위로 메시지
+  similarCountSnapshot Int?      // 매장 시점의 비슷한 묘비 수
+
+  // Relations
+  authorId String
+  author   User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  respects Respect[]
+  comments Comment[]
+  reports  Report[]
+  tombstoneHashtags TombstoneHashtag[]
+  participants TombstoneParticipant[]
+
+  // Indexes
+  @@index([authorId])
+  @@index([createdAt])
+  @@index([isAscended])
+  @@index([respectCount])
+  @@index([hotScore(sort: Desc)]) // HOT 정렬용 인덱스
+  @@index([risingScore(sort: Desc)]) // Rising 정렬용 인덱스
+  @@index([continent])
+  @@index([country])
+  @@index([city])
+  @@index([district])
+  @@index([latitude, longitude])
+  @@index([placeId])
+  @@index([constellationId])
+}
+
+// ===============================
+//  CONSTELLATION (별자리)
+// ===============================
+
+model Constellation {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  name          String // 표시 이름 (예: "Orion II")
+  baseName      String // 템플릿 이름 (예: "Orion")
+  season        Int    // 계절 (0: 봄, 1: 여름, 2: 가을, 3: 겨울)
+  starCount     Int    @default(0) // 별 개수 (denormalized, max 7)
+  totalRespects Int    @default(0) // 별자리 내 모든 별의 respectCount 합 (denormalized)
+
+  // Relations
+  stars Tombstone[]
+
+  // Indexes
+  @@index([season])
+  @@index([totalRespects(sort: Desc)])
+}
+
+// ===============================
+//  PLACE (장소)
+// ===============================
+
+model Place {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Google Places 연동
+  googlePlaceId String   @unique // Google Places API place_id
+  name          String // 장소 이름 (N서울타워)
+  nameEn        String? // 영어 이름 (N Seoul Tower)
+  slug          String   @unique // URL-friendly slug (n-seoul-tower)
+  types         String[] // 장소 유형 ["tourist_attraction", "landmark"]
+  primaryType   String? // 대표 유형 (tourist_attraction)
+
+  // 위치 정보
+  latitude  Float
+  longitude Float
+
+  // 주소 정보 (Google Geocoding)
+  address   String? // 전체 주소 (formatted_address)
+  country   String? // 국가 (South Korea)
+  state     String? // 도/주 (Seoul, California)
+  city      String? // 시/군 (Yongsan-gu)
+  district  String? // 구/동 (Yongsan-dong)
+  postcode  String? // 우편번호
+
+  // 통계 (denormalized)
+  tombstoneCount Int @default(0)
+  totalRespects  Int @default(0)
+  hotScore       Float @default(0) // 트렌딩 점수 (velocity + volume)
+  lastBurialAt   DateTime? // 마지막 burial 시간 (time decay용)
+
+  // Hot Score v2 필드 (개선된 알고리즘용)
+  lastRespectAt     DateTime? // 마지막 헌화 시간 (freshness 계산용)
+  recentBurials     Int       @default(0) // 24시간 내 burial 수 (캐시)
+  recentRespects    Int       @default(0) // 24시간 내 respect 수 (캐시)
+  hotScoreUpdatedAt DateTime? // 마지막 점수 갱신 시간
+
+  // Relations
+  tombstones Tombstone[]
+
+  // Indexes
+  @@index([hotScore(sort: Desc)])
+  @@index([latitude, longitude])
+  @@index([country])
+  @@index([state])
+  @@index([city])
+  @@index([primaryType])
+}
+
+// ===============================
+//  HASHTAG (해시태그)
+// ===============================
+
+model Hashtag {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  name       String @unique // 해시태그 이름 (소문자 정규화)
+  usageCount Int    @default(0) // 사용 횟수 (denormalized)
+
+  tombstones TombstoneHashtag[]
+
+  @@index([usageCount(sort: Desc)]) // 트렌딩용 인덱스
+  @@index([name]) // 검색용 인덱스
+}
+
+model TombstoneHashtag {
+  tombstoneId String
+  tombstone   Tombstone @relation(fields: [tombstoneId], references: [id], onDelete: Cascade)
+
+  hashtagId String
+  hashtag   Hashtag @relation(fields: [hashtagId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@id([tombstoneId, hashtagId])
+  @@index([hashtagId])
+  @@index([createdAt]) // 최근 트렌딩용
+}
+
+// ===============================
+//  RESPECT (경의 표하기 = 좋아요)
+// ===============================
+
+model Respect {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  tombstoneId String
+  tombstone   Tombstone @relation(fields: [tombstoneId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tombstoneId])
+  @@index([tombstoneId])
+  @@index([userId])
+}
+
+// ===============================
+//  TOMBSTONE PARTICIPANT (글별 익명 정체성)
+// ===============================
+
+model TombstoneParticipant {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  // 실제 유저 (내부용, 비공개)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // 어느 묘비에 참여했는지
+  tombstoneId String
+  tombstone   Tombstone @relation(fields: [tombstoneId], references: [id], onDelete: Cascade)
+
+  // 이 글에서의 익명 정체성
+  nickname String // "SilentStar", "WanderingGhost"
+  icon     String // "moon", "star", "ghost" (lucide icon name)
+  isAuthor Boolean @default(false) // 글쓴이 여부
+
+  // 한 유저는 한 글에서 하나의 정체성만
+  @@unique([userId, tombstoneId])
+  @@index([tombstoneId])
+  @@index([userId])
+}
+
+// ===============================
+//  COMMENT (댓글)
+// ===============================
+
+model Comment {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  message       String // 댓글 내용
+  anonymousName String // 익명 닉네임 (participant에서 복사)
+  icon          String @default("ghost") // 익명 아이콘 (participant에서 복사)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  tombstoneId String
+  tombstone   Tombstone @relation(fields: [tombstoneId], references: [id], onDelete: Cascade)
+
+  @@index([tombstoneId, createdAt])
+  @@index([userId])
+}
+
+// ===============================
+//  REPORT (신고)
+// ===============================
+
+model Report {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  reason      ReportReason
+  description String?      // 추가 설명 (선택)
+
+  // 신고자
+  reporterId String
+  reporter   User   @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+
+  // 신고 대상
+  tombstoneId String
+  tombstone   Tombstone @relation(fields: [tombstoneId], references: [id], onDelete: Cascade)
+
+  // 처리 상태
+  status    ReportStatus @default(PENDING)
+  resolvedAt DateTime?
+
+  @@unique([reporterId, tombstoneId]) // 한 유저가 같은 콘텐츠 중복 신고 방지
+  @@index([tombstoneId])
+  @@index([status])
+}
+
+// ===============================
+//  ENUMS
+// ===============================
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum SocialProvider {
+  GITHUB
+  GOOGLE
+  APPLE
+}
+
+enum BurialStyle {
+  TOMBSTONE // Classic western gravestone
+  MUMMY // Egyptian mummy
+  VIKING // Viking fire funeral
+  DIA_DE_MUERTOS // Day of the Dead
+  SKY_LANTERN // Asian sky lantern
+  BURIAL_MOUND // Korean burial mound
+  COFFIN // Gothic coffin
+  URN // Cremation urn
+  GHOST // Ascended ghost
+}
+
+enum TombstoneCategory {
+  // === 카테고리 v5 ===
+  RELATIONSHIPS // 💔 관계: 이별, 거절, 우정, 가족
+  FAILURES // 💀 실패 (Fails): 다이어트, 시험, 면접, 직장, 돈, 번아웃
+  CRINGE // 😳 흑역사: 민망한 순간, 실수, 술자리 망언
+  REGRETS // 😔 후회: 놓친 기회, 하지 말걸, 할걸
+  SECRETS // 🤫 비밀: 고백, 아무도 모르는 것, 거짓말
+  DREAMS // 🌟 꿈: 포기한 꿈, 바뀐 목표
+  OLD_ME // 🦋 과거의 나: 옛날 습관, 예전 정체성, 성장
+  LOSS // 🕯️ 상실: 사별, 잃어버린 것, 이별
+  OTHER // 🪦 기타: 나머지 전부
+}
+
+enum ReportReason {
+  HARASSMENT    // 괴롭힘/타겟팅
+  SPAM          // 스팸/광고
+  FALSE_INFO    // 허위 정보
+  INAPPROPRIATE // 부적절한 콘텐츠
+  PRIVACY       // 개인정보 노출
+  OTHER         // 기타
+}
+
+enum ReportStatus {
+  PENDING   // 대기 중
+  REVIEWED  // 검토 완료
+  RESOLVED  // 처리 완료
+  DISMISSED // 기각
+}
+

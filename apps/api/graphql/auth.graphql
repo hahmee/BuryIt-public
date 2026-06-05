@@ -1,0 +1,41 @@
+mutation Admin($email: String!, $password: String!) {
+  login(data: { email: $email, password: $password }) {
+    ...AuthTokens
+  }
+}
+
+mutation User($email: String!, $password: String!) {
+  login(data: { email: $email, password: $password }) {
+    ...AuthTokens
+  }
+}
+
+mutation AuthUser($email: String!, $password: String!) {
+  signup(data: { email: $email, password: $password }) {
+    ...AuthTokens
+  }
+}
+
+mutation RefreshToken($token: JWT!) {
+  refreshToken(token: $token) {
+    ...TokenData
+  }
+}
+
+fragment UserData on User {
+  id
+  email
+}
+
+fragment AuthTokens on Auth {
+  accessToken
+  refreshToken
+  user {
+    ...UserData
+  }
+}
+
+fragment TokenData on Token {
+  accessToken
+  refreshToken
+}
